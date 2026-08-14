@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmed{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 50px auto; text-align: center;">
+    <div style="background: #1a1a2e; padding: 50px; border-radius: 15px;">
+        <div style="font-size: 80px; margin-bottom: 20px;">✅</div>
+        <h1 style="margin-bottom: 15px;">Booking Confirmed!</h1>
+        <p style="color: #aaa; margin-bottom: 30px;">Your tickets have been booked successfully.</p>
+        
+        <div style="background: #0f0f0f; padding: 25px; border-radius: 10px; text-align: left; margin-bottom: 30px;">
+            <p style="color: #aaa; font-size: 13px; margin-bottom: 5px;">Booking ID</p>
+            <p style="font-size: 18px; font-weight: bold; margin-bottom: 15px;">{{ booking.booking_id }}</p>
+            
+            <p style="color: #aaa; font-size: 13px; margin-bottom: 5px;">Movie</p>
+            <p style="font-size: 16px; margin-bottom: 15px;">{{ booking.show.movie.title }}</p>
+            
+            <p style="color: #aaa; font-size: 13px; margin-bottom: 5px;">Theater</p>
+            <p style="font-size: 16px; margin-bottom: 15px;">{{ booking.show.screen.theater.name }}</p>
+            
+            <p style="color: #aaa; font-size: 13px; margin-bottom: 5px;">Show Time</p>
+            <p style="font-size: 16px; margin-bottom: 15px;">{{ booking.show.show_time|date:"F d, Y h:i A" }}</p>
+            
+            <p style="color: #aaa; font-size: 13px; margin-bottom: 5px;">Seats</p>
+            <p style="font-size: 16px; margin-bottom: 15px;">
+                {% for bs in booking.booking_seats.all %}
+                    {{ bs.seat.row }}{{ bs.seat.number }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+            
+            <hr style="border-color: #333; margin: 20px 0;">
+            
+            <div style="display: flex; justify-content: space-between;">
+                <span>Total Paid</span>
+                <span class="price-tag">₹{{ booking.total_amount }}</span>
+            </div>
+        </div>
+        
+        <a href="{% url 'my_bookings' %}" class="btn" style="margin-right: 10px;">View My Bookings</a>
+        <a href="{% url 'home' %}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+{% endblock %}

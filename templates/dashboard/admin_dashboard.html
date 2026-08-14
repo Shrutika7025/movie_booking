@@ -1,0 +1,351 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - MovieBook{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-page {
+        background: #0f0f1a;
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    .dashboard-page .card {
+        background: #1a1a2e !important;
+        border: 1px solid #2d2d44 !important;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        transition: transform 0.2s ease;
+    }
+    .dashboard-page .card:hover {
+        transform: translateY(-2px);
+    }
+    .dashboard-page .card-header {
+        background: #16213e !important;
+        border-bottom: 1px solid #2d2d44 !important;
+        border-radius: 16px 16px 0 0 !important;
+        padding: 1rem 1.5rem;
+    }
+    .dashboard-page .card-body {
+        padding: 1.5rem;
+    }
+    .stat-card .card-body {
+        text-align: center;
+        padding: 1.75rem 1.5rem;
+    }
+    .stat-card h5 {
+        color: #8892b0;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+    }
+    .stat-card h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    .text-success { color: #00d4aa !important; }
+    .text-danger { color: #e94560 !important; }
+    .btn-export {
+        background: #e94560;
+        border: none;
+        padding: 0.6rem 1.25rem;
+        border-radius: 10px;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    .btn-export:hover {
+        background: #ff6b81;
+        transform: translateY(-1px);
+    }
+    .form-select-dark {
+        background: #1a1a2e !important;
+        border: 1px solid #2d2d44 !important;
+        color: #fff !important;
+        border-radius: 10px;
+        padding: 0.6rem 2rem 0.6rem 1rem;
+    }
+    .table-dark-custom {
+        color: #ccd6f6;
+        margin-bottom: 0;
+    }
+    .table-dark-custom thead th {
+        background: #0f0f1a !important;
+        border-bottom: 1px solid #2d2d44;
+        color: #8892b0;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 1rem;
+    }
+    .table-dark-custom td {
+        border-bottom: 1px solid #2d2d44;
+        padding: 1rem;
+        vertical-align: middle;
+    }
+    .table-dark-custom tbody tr:hover {
+        background: #16213e;
+    }
+    .peak-hour-box {
+        background: #16213e;
+        border-radius: 12px;
+        padding: 1.25rem;
+        text-align: center;
+        border: 1px solid #2d2d44;
+    }
+    .peak-hour-box h4 {
+        color: #e94560;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    .peak-hour-box p {
+        color: #8892b0;
+        font-size: 0.875rem;
+        margin: 0;
+    }
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #fff;
+    }
+</style>
+
+<div class="dashboard-page">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <h2 class="page-title mb-0">Admin Dashboard</h2>
+            <div class="d-flex gap-3 align-items-center">
+                <form method="get" class="m-0">
+                    <select name="range" class="form-select form-select-dark" onchange="this.form.submit()">
+                        <option value="7" {% if date_range == 7 %}selected{% endif %}>Last 7 Days</option>
+                        <option value="30" {% if date_range == 30 %}selected{% endif %}>Last 30 Days</option>
+                        <option value="90" {% if date_range == 90 %}selected{% endif %}>Last 90 Days</option>
+                        <option value="365" {% if date_range == 365 %}selected{% endif %}>Last Year</option>
+                    </select>
+                </form>
+                <a href="{% url 'export_csv' %}" class="btn btn-export text-white">
+                    <i class="fas fa-download me-2"></i>Export CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <h5>Total Revenue</h5>
+                        <h2 class="text-success">₹{{ total_revenue|floatformat:2 }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <h5>Total Bookings</h5>
+                        <h2 class="text-white">{{ total_bookings }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <h5>Confirmed</h5>
+                        <h2 class="text-success">{{ confirmed_bookings }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <h5>Cancelled</h5>
+                        <h2 class="text-danger">{{ cancelled_bookings }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Chart -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0 text-white">Revenue Trend</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart" height="80"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Movies & Theaters -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-white">Top Movies</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-dark-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Movie</th>
+                                        <th class="text-center">Bookings</th>
+                                        <th class="text-end">Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for movie in top_movies %}
+                                    <tr>
+                                        <td>{{ movie.title }}</td>
+                                        <td class="text-center">{{ movie.booking_count }}</td>
+                                        <td class="text-end">₹{{ movie.total_revenue|default:0|floatformat:2 }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-4">No data available</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-white">Top Theaters</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-dark-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Theater</th>
+                                        <th class="text-center">Bookings</th>
+                                        <th class="text-end">Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for theater in top_theaters %}
+                                    <tr>
+                                        <td>{{ theater.name }}</td>
+                                        <td class="text-center">{{ theater.booking_count }}</td>
+                                        <td class="text-end">₹{{ theater.total_revenue|default:0|floatformat:2 }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-4">No data available</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Peak Hours -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0 text-white">Peak Booking Hours</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for hour in peak_hours %}
+                    <div class="col-lg-2 col-md-3 col-4">
+                        <div class="peak-hour-box">
+                            <h4>{{ hour.hour|floatformat:0 }}:00</h4>
+                            <p>{{ hour.count }} bookings</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-center text-muted py-4">No data available</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- User Stats -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <h5>Total Users</h5>
+                        <h2 class="text-white">{{ total_users }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <h5>New Users ({{ date_range }} days)</h5>
+                        <h2 class="text-success">{{ new_users }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ daily_labels|safe }},
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: {{ daily_revenue|safe }},
+                borderColor: '#e94560',
+                backgroundColor: 'rgba(233, 69, 96, 0.15)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#e94560',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { 
+                        color: '#8892b0',
+                        font: { size: 14 }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { 
+                        color: '#8892b0',
+                        font: { size: 12 }
+                    },
+                    grid: { color: '#2d2d44' }
+                },
+                y: {
+                    ticks: { 
+                        color: '#8892b0',
+                        font: { size: 12 },
+                        callback: function(value) {
+                            return '₹' + value;
+                        }
+                    },
+                    grid: { color: '#2d2d44' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

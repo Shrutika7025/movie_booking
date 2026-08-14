@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Review {{ movie.title }} - MovieBook{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body p-4">
+                    <h3 class="text-white mb-4">
+                        {% if existing %}Edit Review{% else %}Review{% endif %} - {{ movie.title }}
+                    </h3>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label text-white">Rating</label>
+                            <div class="d-flex gap-2">
+                                {% for i in "12345" %}
+                                <div class="form-check">
+                                    <input type="radio" name="rating" value="{{ forloop.counter }}" 
+                                           class="form-check-input" 
+                                           {% if form.rating.value == forloop.counter %}checked{% endif %}
+                                           required>
+                                    <label class="form-check-label text-warning">⭐</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label text-white">Your Review</label>
+                            <textarea name="comment" class="form-control bg-dark text-white border-secondary" 
+                                      rows="4" required>{{ form.comment.value|default:'' }}</textarea>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                {% if existing %}Update Review{% else %}Submit Review{% endif %}
+                            </button>
+                            <a href="{% url 'movie_detail' movie.slug %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

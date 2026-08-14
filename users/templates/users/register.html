@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - MovieBook{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 50px auto;">
+    <div style="background: #1a1a2e; padding: 40px; border-radius: 15px;">
+        <h1 style="text-align: center; margin-bottom: 30px;">Create Account</h1>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div style="background: #dc3545; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 8px; color: #aaa;">Username</label>
+                <input type="text" name="username" value="{{ form.username.value|default:'' }}" style="width: 100%; padding: 10px; border-radius: 5px; border: none; background: #0f0f0f; color: #fff;">
+                {% if form.username.errors %}
+                    <p style="color: #e94560; font-size: 12px; margin-top: 5px;">{{ form.username.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 8px; color: #aaa;">Email</label>
+                <input type="email" name="email" value="{{ form.email.value|default:'' }}" style="width: 100%; padding: 10px; border-radius: 5px; border: none; background: #0f0f0f; color: #fff;">
+                {% if form.email.errors %}
+                    <p style="color: #e94560; font-size: 12px; margin-top: 5px;">{{ form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 8px; color: #aaa;">Phone</label>
+                <input type="text" name="phone" value="{{ form.phone.value|default:'' }}" style="width: 100%; padding: 10px; border-radius: 5px; border: none; background: #0f0f0f; color: #fff;">
+                {% if form.phone.errors %}
+                    <p style="color: #e94560; font-size: 12px; margin-top: 5px;">{{ form.phone.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 8px; color: #aaa;">Password</label>
+                <input type="password" name="password1" style="width: 100%; padding: 10px; border-radius: 5px; border: none; background: #0f0f0f; color: #fff;">
+                {% if form.password1.errors %}
+                    <p style="color: #e94560; font-size: 12px; margin-top: 5px;">{{ form.password1.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; color: #aaa;">Confirm Password</label>
+                <input type="password" name="password2" style="width: 100%; padding: 10px; border-radius: 5px; border: none; background: #0f0f0f; color: #fff;">
+                {% if form.password2.errors %}
+                    <p style="color: #e94560; font-size: 12px; margin-top: 5px;">{{ form.password2.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; padding: 12px;">Register</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 20px; color: #aaa;">
+            Already have an account? <a href="{% url 'login' %}" style="color: #e94560;">Login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

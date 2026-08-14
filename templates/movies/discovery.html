@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Discover Movies - MovieBook{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Discover Movies</h1>
+    <p>Find your next favorite movie</p>
+</div>
+
+<!-- Search -->
+<form method="get" action="{% url 'movie_discovery' %}" style="display: flex; gap: 10px; margin-bottom: 20px;">
+    <input type="text" name="q" class="search-box" placeholder="Search movies by title, description, or cast..." value="{{ search_query }}">
+    <button type="submit" class="btn" style="height: 50px; margin-top: 20px;">Search</button>
+</form>
+
+<!-- Filters -->
+<form method="get" class="filter-bar">
+    {% if search_query %}
+    <input type="hidden" name="q" value="{{ search_query }}">
+    {% endif %}
+    
+    <select name="genre" onchange="this.form.submit()">
+        <option value="">All Genres</option>
+        {% for genre in genres %}
+        <option value="{{ genre.id }}" {% if selected_genre == genre.id|stringformat:"s" %}selected{% endif %}>
+            {{ genre.name }}
+        </option>
+        {% endfor %}
+    </select>
+    
+    <select name="language" onchange="this.form.submit()">
+        <option value="">All Languages</option>
+        {% for lang in languages %}
+        <option value="{{ lang.id }}" {% if selected_language == lang.id|stringformat:"s" %}selected{% endif %}>
+            {{ lang.name }}
+        </option>
+        {% endfor %}
+    </select>
+    
+    <select name="city" onchange="this.form.submit()">
+        <option value="">All Cities</option>
+        {% for city in cities %}
+        {% if city %}
+        <option value="{{ city }}" {% if selected_city == city %}selected{% endif %}>
+            {{ city }}
+        </option>
+        {% endif %}
+        {% endfor %}
+    </select>
+    
+    <select name="rating_min" onchange="this.form.submit()">
+        <option value="">Any Rating</option>
+        <option value="4" {% if selected_rating == "4" %}selected{% endif %}>4+ Stars</option>
+        <option value="3" {% if selected_rating == "3" %}selected{% endif %}>3+ Stars</option>
+        <option value="2" {% if selected_rating == "2" %}selected{% endif %}>2+ Stars</option>
+    </select>
+    
+    <!-- SHOW TIME FILTER - NEW -->
+    <select name="show_time" onchange="this.form.submit()">
+        <option value="">Any Time</option>
+        <option value="morning" {% if selected_show_time == 'morning' %}selected{% endif %}>Morning (6AM-12PM)</option>
+        <option value="afternoon" {% if selected_show_time == 'afternoon' %}selected{% endif %}>Afternoon (12PM-5PM)</option>
+        <option value="evening" {% if selected_show_time == 'evening' %}selected{% endif %}>Evening (5PM-9PM)</option>
+        <option value="night" {% if selected_show_time == 'night' %}selected{% endif %}>Night (9PM-6AM)</option>
+    </select>
+    
+    <select name="sort" onchange="this.form.submit()">
+        <option value="popularity" {% if selected_sort == 'popularity' %}selected{% endif %}>Most Popular</option>
+        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Releases</option>
+        <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+        <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+    </select>
+    
+    <a href="{% url 'movie_discovery' %}" class="btn btn-secondary">Reset All</a>
+</form>
+
+<!-- RELEASE DATE FILTER - NEW -->
+<form method="get" style="display: flex; gap: 10px; margin: 15px 0; justify-content: center; align-items: center;">
+    {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+    {% if selected_genre %}<input type="hidden" name="genre" value="{{ selected_genre }}">{% endif %}
+    {% if selected_language %}<input type="hidden" name="language" value="{{ selected_language }}">{% endif %}
+    {% if selected_city %}<input type="hidden" name="city" value="{{ selected_city }}">{% endif %}
+    {% if selected_rating %}<input type="hidden" name="rating_min" value="{{ selected_rating }}">{% endif %}
+    {% if selected_show_time %}<input type="hidden" name="show_time" value="{{ selected_show_time }}">{% endif %}
+    {% if selected_sort %}<input type="hidden" name="sort" value="{{ selected_sort }}">{% endif %}
+    
+    <label style="color: #aaa;">Release Date:</label>
+    <input type="date" name="release_from" value="{{ release_from }}" onchange="this.form.submit()" 
+        style="padding: 8px 12px; border-radius: 20px; border: none; background: #1a1a2e; color: #fff;">
+    <span style="color: #aaa;">to</span>
+    <input type="date" name="release_to" value="{{ release_to }}" onchange="this.form.submit()" 
+        style="padding: 8px 12px; border-radius: 20px; border: none; background: #1a1a2e; color: #fff;">
+</form>
+
+<p style="color: #e94560; font-weight: bold; margin-bottom: 20px; font-size: 18px;">{{ total_movies }} movies found</p>
+
+<!-- Recommended -->
+{% if recommended %}
+<h2 class="section-title">Recommended for You</h2>
+<div class="grid" style="margin-bottom: 40px;">
+    {% for movie in recommended %}
+    <div class="card">
+        {% if movie.poster %}
+        <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+        {% else %}
+        <div style="height: 300px; background: #16213e; display: flex; align-items: center; justify-content: center;">
+            <span style="font-size: 48px;">🎬</span>
+        </div>
+        {% endif %}
+        <div class="card-body">
+            <h3 class="card-title">{{ movie.title }}</h3>
+            <p class="card-text">
+                ⭐ {{ movie.rating|default:"0" }}/5 | 
+                {{ movie.reviews.count }} reviews | 
+                {{ movie.duration }} min
+            </p>
+            <a href="{% url 'movie_detail' movie.slug %}" class="btn">Book Now</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- All Movies -->
+<h2 class="section-title">All Movies</h2>
+<div class="grid">
+    {% for movie in movies %}
+    <div class="card">
+        {% if movie.poster %}
+        <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+        {% else %}
+        <div style="height: 300px; background: #16213e; display: flex; align-items: center; justify-content: center;">
+            <span style="font-size: 48px;">🎬</span>
+        </div>
+        {% endif %}
+        <div class="card-body">
+            <h3 class="card-title">{{ movie.title }}</h3>
+            <p class="card-text">
+                <span class="rating">⭐ {{ movie.rating|default:"0" }}/5</span> | 
+                {{ movie.reviews.count }} reviews | 
+                {{ movie.duration }} min
+            </p>
+            <p class="card-text" style="margin-top: 5px;">
+                {% for genre in movie.genres.all|slice:":2" %}
+                    {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                <span class="price-tag">₹{{ movie.min_price }}</span>
+                <a href="{% url 'movie_detail' movie.slug %}" class="btn">Book</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="grid-column: 1 / -1;">
+        <h2>No movies found</h2>
+        <p>Try adjusting your filters or search query.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div style="display: flex; justify-content: center; gap: 10px; margin-top: 40px;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if query_params %}&{{ query_params }}{% endif %}" class="btn btn-secondary">Previous</a>
+    {% endif %}
+    
+    {% for num in page_obj.paginator.page_range %}
+    {% if page_obj.number == num %}
+    <span class="btn" style="background: #e94560;">{{ num }}</span>
+    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+    <a href="?page={{ num }}{% if query_params %}&{{ query_params }}{% endif %}" class="btn btn-secondary">{{ num }}</a>
+    {% endif %}
+    {% endfor %}
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if query_params %}&{{ query_params }}{% endif %}" class="btn btn-secondary">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

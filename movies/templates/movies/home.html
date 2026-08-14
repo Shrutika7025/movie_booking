@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - MovieBook{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero">
+    <h1>Book Your Favorite Movies</h1>
+    <p>Discover the latest blockbusters and book your seats instantly</p>
+    <a href="{% url 'movie_discovery' %}" class="btn">Browse All Movies</a>
+</div>
+
+<!-- Trending Movies -->
+<h2 class="section-title">🔥 Trending Now</h2>
+<div class="grid">
+    {% for movie in trending_movies %}
+    <div class="card">
+        {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+        {% else %}
+            <img src="https://via.placeholder.com/300x450/1a1a2e/e94560?text={{ movie.title|urlencode }}" alt="{{ movie.title }}">
+        {% endif %}
+        <div class="card-body">
+            <h3 class="card-title">{{ movie.title }}</h3>
+            <p class="card-text"><span class="rating">★ {{ movie.rating }}</span> | {{ movie.duration }} min</p>
+            <span class="movie-status status-now">Now Showing</span>
+            <br><br>
+            <a href="{% url 'movie_detail' movie.slug %}" class="btn">Book Now</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <h2>No trending movies</h2>
+        <p>Add some movies from the admin panel</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Now Showing -->
+<h2 class="section-title">🎬 Now Showing</h2>
+<div class="grid">
+    {% for movie in now_showing %}
+    <div class="card">
+        {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+        {% else %}
+            <img src="https://via.placeholder.com/300x450/1a1a2e/e94560?text={{ movie.title|urlencode }}" alt="{{ movie.title }}">
+        {% endif %}
+        <div class="card-body">
+            <h3 class="card-title">{{ movie.title }}</h3>
+            <p class="card-text">{{ movie.description|truncatewords:15 }}</p>
+            <span class="rating">★ {{ movie.rating }}</span>
+            <br><br>
+            <a href="{% url 'movie_detail' movie.slug %}" class="btn btn-secondary">View Details</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <h2>No movies currently showing</h2>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Coming Soon -->
+<h2 class="section-title">📅 Coming Soon</h2>
+<div class="grid">
+    {% for movie in coming_soon %}
+    <div class="card">
+        {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+        {% else %}
+            <img src="https://via.placeholder.com/300x450/16213e/ffc107?text={{ movie.title|urlencode }}" alt="{{ movie.title }}">
+        {% endif %}
+        <div class="card-body">
+            <h3 class="card-title">{{ movie.title }}</h3>
+            <p class="card-text">Releasing: {{ movie.release_date }}</p>
+            <span class="movie-status status-soon">Coming Soon</span>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <h2>No upcoming movies</h2>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

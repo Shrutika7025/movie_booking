@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - Shows{% endblock %}
+
+{% block content %}
+<h1 class="section-title">{{ movie.title }}</h1>
+<p style="color: #aaa; margin-bottom: 30px;">{{ movie.duration }} min | {{ movie.genres.all|join:", " }}</p>
+
+<h2 style="font-size: 22px; margin-bottom: 20px;">Select Show Time</h2>
+
+{% if shows %}
+<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+    {% for show in shows %}
+    <div class="card" style="padding: 25px;">
+        <h3 style="margin-bottom: 10px;">{{ show.screen.theater.name }}</h3>
+        <p style="color: #aaa; margin-bottom: 5px;">{{ show.screen.theater.city }}</p>
+        <p style="color: #aaa; margin-bottom: 5px;">{{ show.screen.name }}</p>
+        <p style="font-size: 24px; font-weight: bold; margin: 15px 0; color: #e94560;">
+            {{ show.show_time|date:"h:i A" }}
+        </p>
+        <p style="color: #aaa; margin-bottom: 15px;">{{ show.show_time|date:"l, F d, Y" }}</p>
+        <p class="price-tag" style="margin-bottom: 15px;">₹{{ show.ticket_price }}</p>
+        <a href="{% url 'seat_map' show.id %}" class="btn" style="width: 100%; text-align: center;">Select Seats</a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h2>No shows available</h2>
+    <p>This movie is not currently playing.</p>
+</div>
+{% endif %}
+{% endblock %}

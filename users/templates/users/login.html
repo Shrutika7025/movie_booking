@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - MovieBook{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 50px auto;">
+    <div style="background: #1a1a2e; padding: 40px; border-radius: 15px;">
+        <h1 style="text-align: center; margin-bottom: 30px;">Login</h1>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div style="background: #dc3545; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: #aaa;">Email</label>
+                <input type="email" name="email" value="{{ form.email.value|default:'' }}" style="width: 100%; padding: 10px; border-radius: 5px; border: none; background: #0f0f0f; color: #fff;">
+                {% if form.email.errors %}
+                    <p style="color: #e94560; font-size: 12px; margin-top: 5px;">{{ form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; color: #aaa;">Password</label>
+                <input type="password" name="password" style="width: 100%; padding: 10px; border-radius: 5px; border: none; background: #0f0f0f; color: #fff;">
+                {% if form.password.errors %}
+                    <p style="color: #e94560; font-size: 12px; margin-top: 5px;">{{ form.password.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; padding: 12px;">Login</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 20px; color: #aaa;">
+            Don't have an account? <a href="{% url 'register' %}" style="color: #e94560;">Register</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

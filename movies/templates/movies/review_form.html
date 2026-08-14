@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Write Review - {{ movie.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 30px auto;">
+    <div style="background: #1a1a2e; padding: 40px; border-radius: 15px;">
+        <h1 style="margin-bottom: 10px;">Write a Review</h1>
+        <p style="color: #aaa; margin-bottom: 30px;">for {{ movie.title }}</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: #aaa;">Rating (1-5)</label>
+                {{ form.rating }}
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; color: #aaa;">Your Review</label>
+                {{ form.comment }}
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; padding: 12px;">Submit Review</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'movie_detail' movie.slug %}" style="color: #aaa;">← Back to Movie</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - MovieBook{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px; margin-top: 20px;">
+    <!-- Movie Poster -->
+    <div>
+        {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" style="width: 100%; border-radius: 15px;">
+        {% else %}
+            <img src="https://via.placeholder.com/400x600/1a1a2e/e94560?text={{ movie.title|urlencode }}" alt="{{ movie.title }}" style="width: 100%; border-radius: 15px;">
+        {% endif %}
+    </div>
+    
+    <!-- Movie Info -->
+    <div>
+        <h1 style="font-size: 36px; margin-bottom: 10px;">{{ movie.title }}</h1>
+        
+        <p style="margin-bottom: 15px;">
+            <span class="rating" style="font-size: 20px;">★ {{ avg_rating }}</span>
+            <span style="color: #aaa; margin-left: 15px;">{{ movie.duration }} minutes</span>
+        </p>
+        
+        {% if movie.status == 'now_showing' %}
+            <span class="movie-status status-now">Now Showing</span>
+        {% elif movie.status == 'coming_soon' %}
+            <span class="movie-status status-soon">Coming Soon</span>
+        {% else %}
+            <span class="movie-status status-ended">Ended</span>
+        {% endif %}
+        
+        <p style="margin-top: 20px; line-height: 1.8; color: #ccc;">{{ movie.description }}</p>
+        
+        <p style="margin-top: 15px;"><strong>Release Date:</strong> {{ movie.release_date }}</p>
+        
+        <p style="margin-top: 10px;"><strong>Genres:</strong> 
+            {% for genre in movie.genres.all %}
+                {{ genre.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        
+        <p style="margin-top: 10px;"><strong>Languages:</strong> 
+            {% for lang in movie.languages.all %}
+                {{ lang.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        
+        <p style="margin-top: 10px;"><strong>Cast:</strong> 
+            {% for member in movie.cast.all %}
+                {{ member.name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                Not available
+            {% endfor %}
+        </p>
+        
+        {% if movie.status == 'now_showing' %}
+        <p style="margin-top: 25px;">
+            <a href="{% url 'show_list' movie.slug %}" class="btn" style="font-size: 18px; padding: 15px 40px;">Book Tickets</a>
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Trailer Section -->
+{% if movie.get_youtube_embed_url %}
+<div style="margin-top: 40px;">
+    <h2 style="color: #fff; margin-bottom: 20px; font-size: 28px;">🎬 Watch Trailer</h2>
+    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 15px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        <iframe 
+            src="{{ movie.get_youtube_embed_url }}" 
+            title="{{ movie.title }} - Trailer"
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: 15px;"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+        </iframe>
+    </div>
+</div>
+{% endif %}
+
+<!-- Similar Movies -->
+{% if similar_movies %}
+<div style="margin-top: 50px;">
+    <h2 class="section-title">Similar Movies</h2>
+    <div class="grid">
+        {% for sim_movie in similar_movies %}
+        <div class="card">
+            {% if sim_movie.poster %}
+                <img src="{{ sim_movie.poster.url }}" alt="{{ sim_movie.title }}">
+            {% else %}
+                <div style="height: 300px; background: #16213e; display: flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 48px;">🎬</span>
+                </div>
+            {% endif %}
+            <div class="card-body">
+                <h3 class="card-title">{{ sim_movie.title }}</h3>
+                <p class="card-text"><span class="rating">★ {{ sim_movie.rating }}</span> | {{ sim_movie.duration }} min</p>
+                <a href="{% url 'movie_detail' sim_movie.slug %}" class="btn">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Reviews Section -->
+<div style="margin-top: 50px;">
+    <h2 class="section-title">Reviews ({{ reviews.count }})</h2>
+    
+    {% if user.is_authenticated %}
+        {% if can_review %}
+            {% if user_review %}
+                <a href="{% url 'add_review' movie.slug %}" class="btn btn-secondary" style="margin-bottom: 20px;">✏️ Edit Your Review</a>
+            {% else %}
+                <a href="{% url 'add_review' movie.slug %}" class="btn" style="margin-bottom: 20px;">📝 Write a Review</a>
+            {% endif %}
+        {% else %}
+            <p style="color: #888; margin-bottom: 20px;">🎟️ Book and watch this movie to write a review.</p>
+        {% endif %}
+    {% else %}
+        <p style="color: #888; margin-bottom: 20px;"><a href="{% url 'login' %}" style="color: #e94560;">Login</a> to write a review.</p>
+    {% endif %}
+    
+    {% for review in reviews %}
+    <div style="background: #1a1a2e; padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong>{{ review.user.email }}</strong>
+                {% if review.is_verified %}
+                    <span style="background: #00d4aa; color: #000; padding: 2px 8px; border-radius: 10px; font-size: 10px; margin-left: 8px;">✓ VERIFIED</span>
+                {% endif %}
+            </div>
+            <span class="rating">★ {{ review.rating }}/5</span>
+        </div>
+        <p style="color: #aaa; font-size: 12px; margin-top: 5px;">{{ review.created_at|date:"F d, Y" }}</p>
+        <p style="margin-top: 10px; line-height: 1.6;">{{ review.comment }}</p>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <p>No reviews yet. Be the first to review!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

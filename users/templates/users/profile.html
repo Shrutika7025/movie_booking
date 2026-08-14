@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - MovieBook{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto; padding: 0 20px;">
+    <div style="background: #1a1a2e; padding: 40px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+        <h1 style="text-align: center; margin-bottom: 30px; font-size: 32px;">My Profile</h1>
+        
+        <!-- Profile Picture -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            {% if user.profile.profile_picture %}
+                <img src="{{ user.profile.profile_picture.url }}" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid #e94560;">
+            {% else %}
+                <div style="width: 120px; height: 120px; border-radius: 50%; background: #e94560; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 48px;">👤</div>
+            {% endif %}
+            <h2 style="margin-top: 15px; font-size: 20px;">{{ user.email }}</h2>
+            <p style="color: #888; font-size: 14px;">{{ user.username }}</p>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Profile Picture Upload -->
+            <div style="margin-bottom: 30px;">
+                <label style="display: block; margin-bottom: 12px; color: #aaa; font-size: 14px;">Profile Picture</label>
+                
+                {% if user.profile.profile_picture %}
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; padding: 10px 15px; background: #16213e; border-radius: 10px;">
+                    <span style="color: #888; font-size: 13px;">{{ user.profile.profile_picture.name|truncatechars:25 }}</span>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #ff6b6b; font-size: 13px; font-weight: 500;">
+                        <input type="checkbox" name="profile_picture-clear" id="profile_picture-clear" 
+                            style="width: 18px; height: 18px; cursor: pointer; accent-color: #e94560;">
+                        Remove
+                    </label>
+                </div>
+                {% endif %}
+                
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <input type="file" name="profile_picture" accept="image/*" style="display: none;" id="profile-pic-input">
+                    <label for="profile-pic-input" style="display: inline-block; padding: 10px 24px; background: transparent; border: 2px solid #e94560; color: #e94560; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s;">
+                        📷 Choose Photo
+                    </label>
+                    <span id="file-name" style="color: #666; font-size: 13px;">No file chosen</span>
+                </div>
+            </div>
+            
+            <!-- Date of Birth -->
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; color: #aaa; font-size: 14px;">Date of Birth</label>
+                <input type="date" name="date_of_birth" 
+                    value="{% if form.date_of_birth.value %}{{ form.date_of_birth.value|date:'Y-m-d' }}{% endif %}" 
+                    style="width: 100%; padding: 12px 15px; background: #16213e; border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 10px; font-size: 14px;">
+            </div>
+            
+            <!-- City & State -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
+                <div>
+                    <label style="display: block; margin-bottom: 10px; color: #aaa; font-size: 14px;">City</label>
+                    <input type="text" name="city" value="{{ form.city.value|default:'' }}" placeholder="Enter city"
+                        style="width: 100%; padding: 12px 15px; background: #16213e; border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 10px; font-size: 14px;">
+                </div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 10px; color: #aaa; font-size: 14px;">State</label>
+                    <input type="text" name="state" value="{{ form.state.value|default:'' }}" placeholder="Enter state"
+                        style="width: 100%; padding: 12px 15px; background: #16213e; border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 10px; font-size: 14px;">
+                </div>
+            </div>
+            
+            <!-- Country & Pincode -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">
+                <div>
+                    <label style="display: block; margin-bottom: 10px; color: #aaa; font-size: 14px;">Country</label>
+                    <input type="text" name="country" value="{{ form.country.value|default:'' }}" placeholder="Enter country"
+                        style="width: 100%; padding: 12px 15px; background: #16213e; border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 10px; font-size: 14px;">
+                </div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 10px; color: #aaa; font-size: 14px;">Pincode</label>
+                    <input type="text" name="pincode" value="{{ form.pincode.value|default:'' }}" placeholder="Enter pincode"
+                        style="width: 100%; padding: 12px 15px; background: #16213e; border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 10px; font-size: 14px;">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; padding: 14px; font-size: 16px;">Update Profile</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('profile-pic-input').addEventListener('change', function() {
+        const fileName = this.files[0] ? this.files[0].name : 'No file chosen';
+        document.getElementById('file-name').textContent = fileName;
+        
+        const clearCheckbox = document.getElementById('profile_picture-clear');
+        if (clearCheckbox && this.files[0]) {
+            clearCheckbox.checked = false;
+        }
+    });
+    
+    const clearCheckbox = document.getElementById('profile_picture-clear');
+    if (clearCheckbox) {
+        clearCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                document.getElementById('profile-pic-input').value = '';
+                document.getElementById('file-name').textContent = 'No file chosen';
+            }
+        });
+    }
+</script>
+{% endblock %}

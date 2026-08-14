@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - MovieBook{% endblock %}
+
+{% block content %}
+<style>
+    .movie-detail {
+        background: #0f0f1a;
+        min-height: 100vh;
+    }
+    .movie-hero {
+        position: relative;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    .movie-poster-wrap {
+        position: relative;
+    }
+    .movie-poster {
+        width: 100%;
+        max-width: 300px;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        object-fit: cover;
+    }
+    .poster-placeholder {
+        width: 100%;
+        max-width: 300px;
+        height: 450px;
+        background: #16213e;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .movie-info {
+        padding: 2rem;
+    }
+    .movie-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+    .movie-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .meta-badge {
+        background: rgba(233, 69, 96, 0.15);
+        color: #e94560;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .rating-display {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.1rem;
+    }
+    .rating-stars {
+        color: #ffc107;
+        font-size: 1.2rem;
+    }
+    .movie-desc {
+        color: #a0a0b8;
+        font-size: 1.05rem;
+        line-height: 1.7;
+        margin-bottom: 2rem;
+    }
+    .action-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .btn-trailer {
+        background: #e94560;
+        color: #fff;
+        padding: 0.875rem 1.75rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+        border: none;
+    }
+    .btn-trailer:hover {
+        background: #ff6b81;
+        transform: translateY(-2px);
+        color: #fff;
+    }
+    .btn-book {
+        background: #00d4aa;
+        color: #0f0f1a;
+        padding: 0.875rem 1.75rem;
+        border-radius: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+        border: none;
+    }
+    .btn-book:hover {
+        background: #00ffc8;
+        transform: translateY(-2px);
+        color: #0f0f1a;
+    }
+    .btn-review {
+        background: transparent;
+        color: #fff;
+        padding: 0.875rem 1.75rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 2px solid #2d2d44;
+        transition: all 0.2s;
+    }
+    .btn-review:hover {
+        border-color: #e94560;
+        color: #e94560;
+    }
+    .cast-section {
+        margin-top: 1.5rem;
+    }
+    .cast-title {
+        color: #8892b0;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+    .cast-member {
+        text-align: center;
+    }
+    .cast-img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #2d2d44;
+    }
+    .cast-placeholder {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #2d2d44;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+    .cast-name {
+        color: #a0a0b8;
+        font-size: 0.8rem;
+        margin-top: 0.5rem;
+    }
+    
+    /* Reviews */
+    .reviews-section {
+        margin-top: 3rem;
+    }
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .section-title {
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+    .review-card {
+        background: #1a1a2e;
+        border: 1px solid #2d2d44;
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+    .reviewer-name {
+        color: #fff;
+        font-weight: 600;
+    }
+    .verified-badge {
+        background: #00d4aa;
+        color: #0f0f1a;
+        font-size: 0.7rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+    .review-rating {
+        color: #ffc107;
+        margin-bottom: 0.5rem;
+    }
+    .review-text {
+        color: #c0c0d0;
+        line-height: 1.6;
+    }
+    .review-date {
+        color: #6b7280;
+        font-size: 0.8rem;
+        margin-top: 0.5rem;
+    }
+    .empty-reviews {
+        text-align: center;
+        padding: 3rem;
+        color: #6b7280;
+    }
+    
+    /* Similar Movies */
+    .similar-section {
+        margin-top: 3rem;
+        padding-bottom: 3rem;
+    }
+    .similar-card {
+        background: #1a1a2e;
+        border: 1px solid #2d2d44;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.2s;
+        text-decoration: none;
+        display: block;
+    }
+    .similar-card:hover {
+        transform: translateY(-4px);
+    }
+    .similar-img {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+    }
+    .similar-placeholder {
+        width: 100%;
+        height: 280px;
+        background: #16213e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+    }
+    .similar-info {
+        padding: 1rem;
+    }
+    .similar-title {
+        color: #fff;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    .similar-meta {
+        color: #8892b0;
+        font-size: 0.875rem;
+    }
+</style>
+
+<div class="movie-detail">
+    <div class="container py-5">
+        
+        <!-- Movie Hero -->
+        <div class="movie-hero">
+            <div class="row g-0">
+                <div class="col-lg-4 col-md-5">
+                    <div class="p-4 d-flex justify-content-center">
+                        {% if movie.poster %}
+                            <img src="{{ movie.poster.url }}" class="movie-poster" alt="{{ movie.title }}">
+                        {% else %}
+                            <div class="poster-placeholder">🎬</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-8 col-md-7">
+                    <div class="movie-info">
+                        <h1 class="movie-title">{{ movie.title }}</h1>
+                        
+                        <div class="movie-meta">
+                            {% for genre in movie.genres.all %}
+                                <span class="meta-badge">{{ genre.name }}</span>
+                            {% endfor %}
+                            <div class="rating-display">
+                                <span class="rating-stars">⭐</span>
+                                <span class="text-white">{{ avg_rating }}/5</span>
+                                <span class="text-muted">({{ reviews.count }} reviews)</span>
+                            </div>
+                            <span class="text-muted">{{ movie.duration }} min</span>
+                            <span class="text-muted">{{ movie.city }}</span>
+                        </div>
+                        
+                        <p class="movie-desc">{{ movie.description }}</p>
+                        
+                        <div class="action-btns">
+                            {% if movie.trailer_url %}
+                                <a href="{{ movie.trailer_url }}" target="_blank" class="btn-trailer">
+                                    ▶ Watch Trailer
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'show_list' movie.slug %}" class="btn-book">
+                                🎟 Book Tickets
+                            </a>
+                            {% if can_review %}
+                                <a href="{% url 'add_review' movie.slug %}" class="btn-review">
+                                    ✎ {% if user_review %}Edit Review{% else %}Write a Review{% endif %}
+                                </a>
+                            {% endif %}
+                        </div>
+                        
+                        {% if movie.cast.exists %}
+                        <div class="cast-section">
+                            <div class="cast-title">Cast</div>
+                            <div class="d-flex flex-wrap gap-3">
+                                {% for member in movie.cast.all %}
+                                <div class="cast-member">
+                                    {% if member.image %}
+                                        <img src="{{ member.image.url }}" class="cast-img" alt="{{ member.name }}">
+                                    {% else %}
+                                        <div class="cast-placeholder">{{ member.name|first }}</div>
+                                    {% endif %}
+                                    <div class="cast-name">{{ member.name }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reviews -->
+        <div class="reviews-section">
+            <div class="section-header">
+                <h3 class="section-title">Reviews ({{ reviews.count }})</h3>
+                {% if can_review and not user_review %}
+                    <a href="{% url 'add_review' movie.slug %}" class="btn-review">Write a Review</a>
+                {% endif %}
+            </div>
+            
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="reviewer-name">{{ review.user.email }}</span>
+                        {% if review.is_verified %}
+                            <span class="verified-badge">✓ VERIFIED</span>
+                        {% endif %}
+                    </div>
+                    <span class="review-date">{{ review.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="review-rating">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}⭐{% else %}☆{% endif %}
+                    {% endfor %}
+                </div>
+                <p class="review-text">{{ review.comment }}</p>
+            </div>
+            {% empty %}
+            <div class="empty-reviews">
+                <p>No reviews yet. Be the first to review!</p>
+                {% if can_review %}
+                    <a href="{% url 'add_review' movie.slug %}" class="btn-review mt-3">Write a Review</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Similar Movies -->
+        {% if similar_movies %}
+        <div class="similar-section">
+            <h3 class="section-title mb-4">Similar Movies</h3>
+            <div class="row g-4">
+                {% for sim in similar_movies %}
+                <div class="col-lg-3 col-md-4 col-6">
+                    <a href="{% url 'movie_detail' sim.slug %}" class="similar-card">
+                        {% if sim.poster %}
+                            <img src="{{ sim.poster.url }}" class="similar-img" alt="{{ sim.title }}">
+                        {% else %}
+                            <div class="similar-placeholder">🎬</div>
+                        {% endif %}
+                        <div class="similar-info">
+                            <div class="similar-title">{{ sim.title }}</div>
+                            <div class="similar-meta">⭐ {{ sim.rating|default:"0" }}/5 | {{ sim.duration }} min</div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

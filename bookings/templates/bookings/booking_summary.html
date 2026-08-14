@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Summary{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Booking Summary</h1>
+
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="background: #1a1a2e; padding: 30px; border-radius: 15px; margin-bottom: 20px;">
+        <h2 style="margin-bottom: 20px;">{{ booking.show.movie.title }}</h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+            <div>
+                <p style="color: #aaa; font-size: 13px;">Theater</p>
+                <p>{{ booking.show.screen.theater.name }}</p>
+            </div>
+            <div>
+                <p style="color: #aaa; font-size: 13px;">Screen</p>
+                <p>{{ booking.show.screen.name }}</p>
+            </div>
+            <div>
+                <p style="color: #aaa; font-size: 13px;">Date</p>
+                <p>{{ booking.show.show_time|date:"F d, Y" }}</p>
+            </div>
+            <div>
+                <p style="color: #aaa; font-size: 13px;">Time</p>
+                <p>{{ booking.show.show_time|date:"h:i A" }}</p>
+            </div>
+        </div>
+        
+        <hr style="border-color: #333; margin: 20px 0;">
+        
+        <h3 style="margin-bottom: 15px;">Selected Seats</h3>
+        {% for bs in booking.booking_seats.all %}
+        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #333;">
+            <span>Seat {{ bs.seat.row }}{{ bs.seat.number }} ({{ bs.seat.seat_type|title }})</span>
+            <span>₹{{ bs.price }}</span>
+        </div>
+        {% endfor %}
+        
+        <hr style="border-color: #333; margin: 20px 0;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>Total Amount</h3>
+            <h2 class="price-tag">₹{{ booking.total_amount }}</h2>
+        </div>
+        
+        <!-- COUNTDOWN TIMER -->
+        <div id="countdown" style="background: #ff4444; color: #fff; padding: 15px; border-radius: 10px; text-align: center; margin-top: 20px;">
+            <p style="font-size: 14px; margin-bottom: 5px;">⏰ Complete payment before time runs out!</p>
+            <p style="font-size: 32px; font-weight: bold; font-family: monospace;">
+                <span id="minutes">{{ minutes_left|stringformat:"02d" }}</span>:<span id="seconds">{{ seconds_left|stringformat:"02d" }}</span>
+            </p>
+        </div>
+    </div>
+    
+    <div style="text-align: center;">
+        <a href="{% url 'payment_page' booking.booking_id %}" class="btn" style="font-size: 18px; padding: 15px 50px;">Pay Now</a>
+    </div>
+</div>
+
+<script>
+    let minutes = {{ minutes_left }};
+    let seconds = {{ seconds_left }};
+    
+    function updateTimer() {
+        if (seconds === 0) {
+            if (minutes === 0) {
+                // Time expired - redirect or show message
+                document.getElementById('countdown').innerHTML = 
+                    '<p style="font-size: 18px; font-weight: bold;">⏰ Reservation Expired!</p>' +
+                    '<p>Your seats have been released. Please book again.</p>';
+                document.getElementById('countdown').style.background = '#666';
+                return;
+            }
+            minutes--;
+            seconds = 59;
+        } else {
+            seconds--;
+        }
+        
+        document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+        document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+    }
+    
+    setInterval(updateTimer, 1000);
+</script>
+{% endblock %}

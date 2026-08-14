@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment - MovieBook{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-box { max-width: 500px; margin: 30px auto; background: #1a1a2e; padding: 40px; border-radius: 15px; text-align: center; }
+    .payment-box h1 { margin-bottom: 10px; }
+    .payment-box p { color: #aaa; margin-bottom: 30px; }
+    .amount { font-size: 48px; color: #e94560; font-weight: bold; margin: 20px 0; }
+    .booking-info { background: #0f0f0f; padding: 20px; border-radius: 10px; margin-bottom: 30px; text-align: left; }
+    .booking-info p { margin-bottom: 8px; color: #ccc; }
+    .booking-info span { color: #aaa; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-box">
+    <h1>Complete Payment</h1>
+    <p>Secure payment powered by Razorpay</p>
+    
+    <div class="amount">₹{{ booking.total_amount }}</div>
+    
+    <div class="booking-info">
+        <p><span>Movie:</span> {{ booking.show.movie.title }}</p>
+        <p><span>Theater:</span> {{ booking.show.screen.theater.name }}</p>
+        <p><span>Show:</span> {{ booking.show.show_time|date:"F d, Y h:i A" }}</p>
+        <p><span>Seats:</span> 
+            {% for bs in booking.booking_seats.all %}
+                {{ bs.seat.row }}{{ bs.seat.number }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        <p><span>Booking ID:</span> {{ booking.booking_id }}</p>
+    </div>
+    
+    <button id="rzp-button" class="btn" style="font-size: 18px; padding: 15px 50px;">Pay Now</button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    var options = {
+        "key": "{{ razorpay_key_id }}",
+        "amount": "{{ amount }}",
+        "currency": "INR",
+        "name": "MovieBook",
+        "description": "Movie Ticket Booking",
+        "order_id": "{{ order_id }}",
+        "handler": function (response) {
+            window.location.href = "{% url 'payment_success' %}?payment_id=" + response.razorpay_payment_id + "&order_id=" + response.razorpay_order_id;
+        },
+        "prefill": {
+            "email": "{{ user.email }}",
+            "contact": "{{ user.phone|default:'' }}"
+        },
+        "theme": {
+            "color": "#e94560"
+        }
+    };
+    
+    var rzp = new Razorpay(options);
+    
+    document.getElementById('rzp-button').onclick = function(e) {
+        rzp.open();
+        e.preventDefault();
+    }
+    
+    rzp.on('payment.failed', function (response) {
+        window.location.href = "{% url 'payment_failed' %}";
+    });
+</script>
+{% endblock %}

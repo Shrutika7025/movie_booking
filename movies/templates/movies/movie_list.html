@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Movies - MovieBook{% endblock %}
+
+{% block content %}
+<h1 class="section-title">All Movies</h1>
+
+<!-- Search & Filter Bar -->
+<form method="get" class="filter-bar">
+    <input type="text" name="search" class="search-box" placeholder="Search movies..." value="{{ search_query }}">
+    
+    <select name="genre" onchange="this.form.submit()">
+        <option value="">All Genres</option>
+        {% for genre in genres %}
+        <option value="{{ genre.slug }}" {% if genre_filter == genre.slug %}selected{% endif %}>{{ genre.name }}</option>
+        {% endfor %}
+    </select>
+    
+    <select name="language" onchange="this.form.submit()">
+        <option value="">All Languages</option>
+        {% for lang in languages %}
+        <option value="{{ lang.code }}" {% if lang_filter == lang.code %}selected{% endif %}>{{ lang.name }}</option>
+        {% endfor %}
+    </select>
+    
+    <select name="status" onchange="this.form.submit()">
+        <option value="">All Status</option>
+        <option value="now_showing" {% if status_filter == 'now_showing' %}selected{% endif %}>Now Showing</option>
+        <option value="coming_soon" {% if status_filter == 'coming_soon' %}selected{% endif %}>Coming Soon</option>
+        <option value="ended" {% if status_filter == 'ended' %}selected{% endif %}>Ended</option>
+    </select>
+    
+    <select name="sort" onchange="this.form.submit()">
+        <option value="">Sort By</option>
+        <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Oldest First</option>
+    </select>
+    
+    <button type="submit" class="btn">Search</button>
+    <a href="{% url 'movie_list' %}" class="btn btn-secondary">Clear</a>
+</form>
+
+<!-- Movie Grid -->
+<div class="grid">
+    {% for movie in movies %}
+    <div class="card">
+        {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+        {% else %}
+            <img src="https://via.placeholder.com/300x450/1a1a2e/e94560?text={{ movie.title|urlencode }}" alt="{{ movie.title }}">
+        {% endif %}
+        <div class="card-body">
+            <h3 class="card-title">{{ movie.title }}</h3>
+            <p class="card-text">{{ movie.description|truncatewords:12 }}</p>
+            <p><span class="rating">★ {{ movie.rating }}</span> | {{ movie.duration }} min</p>
+            {% if movie.status == 'now_showing' %}
+                <span class="movie-status status-now">Now Showing</span>
+            {% elif movie.status == 'coming_soon' %}
+                <span class="movie-status status-soon">Coming Soon</span>
+            {% else %}
+                <span class="movie-status status-ended">Ended</span>
+            {% endif %}
+            <br><br>
+            <a href="{% url 'movie_detail' movie.slug %}" class="btn">View Details</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <h2>No movies found</h2>
+        <p>Try different search terms or filters</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

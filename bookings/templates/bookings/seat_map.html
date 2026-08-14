@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Select Seats - {{ show.movie.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .screen {
+        background: linear-gradient(to bottom, #666, transparent);
+        height: 60px;
+        width: 80%;
+        margin: 0 auto 40px;
+        border-radius: 50% 50% 0 0;
+        text-align: center;
+        line-height: 60px;
+        color: #aaa;
+        font-size: 14px;
+    }
+    .seat-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 10px;
+        gap: 8px;
+    }
+    .row-label {
+        width: 30px;
+        text-align: center;
+        color: #aaa;
+        font-weight: bold;
+    }
+    .seat {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px 8px 2px 2px;
+        border: none;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+    .seat-regular { background: #16213e; color: #fff; }
+    .seat-premium { background: #1a472a; color: #fff; }
+    .seat-vip { background: #4a1a4a; color: #fff; }
+    .seat:hover:not(:disabled) { transform: scale(1.1); }
+    .seat.selected { background: #e94560 !important; }
+    .seat:disabled { background: #333; color: #666; cursor: not-allowed; opacity: 0.5; }
+    .legend { display: flex; justify-content: center; gap: 30px; margin: 30px 0; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .legend-box { width: 20px; height: 20px; border-radius: 4px; }
+    .price-summary { background: #1a1a2e; padding: 20px; border-radius: 10px; margin-top: 30px; text-align: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="section-title">{{ show.movie.title }}</h1>
+<p style="color: #aaa; text-align: center; margin-bottom: 10px;">
+    {{ show.screen.theater.name }} | {{ show.screen.name }} | {{ show.show_time|date:"F d, Y h:i A" }}
+</p>
+
+<div class="screen">SCREEN</div>
+
+<form method="post" action="{% url 'reserve_seats' %}" id="seat-form">
+    {% csrf_token %}
+    <input type="hidden" name="show_id" value="{{ show.id }}">
+    
+    {% for row, seats in seat_rows.items %}
+    <div class="seat-row">
+        <span class="row-label">{{ row }}</span>
+        {% for seat in seats %}
+        <button type="button" 
+                class="seat seat-{{ seat.type }}"
+                data-seat-id="{{ seat.id }}"
+                data-price="{% if seat.type == 'vip' %}{{ show.ticket_price|add:show.ticket_price }}{% elif seat.type == 'premium' %}{{ show.ticket_price|add:show.ticket_price }}{% else %}{{ show.ticket_price }}{% endif %}"
+                {% if seat.is_booked or seat.is_held %}disabled{% endif %}
+                onclick="toggleSeat(this, {{ seat.id }})">
+            {{ seat.number }}
+        </button>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    
+    <div class="legend">
+        <div class="legend-item"><div class="legend-box" style="background: #16213e;"></div> Regular (₹{{ show.ticket_price }})</div>
+        <div class="legend-item"><div class="legend-box" style="background: #1a472a;"></div> Premium (₹{{ show.ticket_price }})</div>
+        <div class="legend-item"><div class="legend-box" style="background: #4a1a4a;"></div> VIP (₹{{ show.ticket_price|add:show.ticket_price }})</div>
+        <div class="legend-item"><div class="legend-box" style="background: #333;"></div> Booked</div>
+        <div class="legend-item"><div class="legend-box" style="background: #e94560;"></div> Selected</div>
+    </div>
+    
+    <div class="price-summary">
+        <h3>Selected Seats: <span id="selected-count">0</span></h3>
+        <h2>Total: ₹<span id="total-price">0</span></h2>
+        <button type="submit" class="btn" style="margin-top: 15px; font-size: 16px; padding: 12px 40px;" id="book-btn" disabled>Proceed to Payment</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedSeats = [];
+    
+    function toggleSeat(btn, seatId) {
+        if (btn.disabled) return;
+        
+        const index = selectedSeats.indexOf(seatId);
+        if (index > -1) {
+            selectedSeats.splice(index, 1);
+            btn.classList.remove('selected');
+        } else {
+            selectedSeats.push(seatId);
+            btn.classList.add('selected');
+        }
+        
+        updateSummary();
+    }
+    
+    function updateSummary() {
+        document.getElementById('selected-count').textContent = selectedSeats.length;
+        
+        let total = 0;
+        selectedSeats.forEach(id => {
+            const btn = document.querySelector(`[data-seat-id="${id}"]`);
+            total += parseFloat(btn.dataset.price);
+        });
+        
+        document.getElementById('total-price').textContent = total.toFixed(2);
+        document.getElementById('book-btn').disabled = selectedSeats.length === 0;
+        
+        let existingInputs = document.querySelectorAll('input[name="seats"]');
+        existingInputs.forEach(input => input.remove());
+        
+        selectedSeats.forEach(id => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'seats';
+            input.value = id;
+            document.getElementById('seat-form').appendChild(input);
+        });
+    }
+</script>
+{% endblock %}

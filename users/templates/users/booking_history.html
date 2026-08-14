@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking History - MovieBook{% endblock %}
+
+{% block content %}
+<h1 class="section-title">My Booking History</h1>
+
+{% for booking in bookings %}
+<div style="background: #1a1a2e; padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h3 style="margin-bottom: 5px;">Booking ID: {{ booking.booking_id }}</h3>
+            <p style="color: #aaa;">{{ booking.show.movie.title }}</p>
+            <p style="color: #aaa; font-size: 14px;">
+                {{ booking.show.screen.theater.name }} | {{ booking.show.screen.name }}
+            </p>
+            <p style="color: #aaa; font-size: 14px;">
+                {{ booking.show.show_time|date:"F d, Y h:i A" }}
+            </p>
+        </div>
+        <div style="text-align: right;">
+            <p class="price-tag">₹{{ booking.total_amount }}</p>
+            <span class="movie-status {% if booking.status == 'confirmed' %}status-now{% elif booking.status == 'pending' %}status-soon{% else %}status-ended{% endif %}">
+                {{ booking.status|title }}
+            </span>
+        </div>
+    </div>
+    <div style="margin-top: 10px;">
+        <p style="color: #aaa; font-size: 13px;">
+            Seats: 
+            {% for bs in booking.booking_seats.all %}
+                {{ bs.seat }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+    </div>
+</div>
+{% empty %}
+<div class="empty-state">
+    <h2>No bookings yet</h2>
+    <p>Book your first movie ticket now!</p>
+    <a href="{% url 'movie_list' %}" class="btn" style="margin-top: 15px;">Browse Movies</a>
+</div>
+{% endfor %}
+{% endblock %}
