@@ -56,7 +56,7 @@ MovieBook Team
             )
         
         # Send email
-        email.send()
+        email.send(fail_silently=True)
         
         # DO NOT DELETE - Keep PDF for download_ticket view
         # if os.path.exists(pdf_path):
