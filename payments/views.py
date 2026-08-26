@@ -82,9 +82,12 @@ def payment_success(request):
             booking.status = 'confirmed'
             booking.save()
             
-            # Send ticket email via Celery
+            # Send ticket email via Celery (fallback to sync on Render)
             from core.tasks import send_ticket_email
-            send_ticket_email.delay(booking.booking_id)
+            if os.environ.get('RENDER'):
+                send_ticket_email(booking.booking_id)
+            else:
+                send_ticket_email.delay(booking.booking_id)
             
             messages.success(request, 'Payment successful! Your ticket has been emailed.')
             
@@ -155,8 +158,12 @@ def razorpay_webhook(request):
                 booking.status = 'confirmed'
                 booking.save()
                 
+                # Send ticket email via Celery (fallback to sync on Render)
                 from core.tasks import send_ticket_email
-                send_ticket_email.delay(booking.booking_id)
+                if os.environ.get('RENDER'):
+                    send_ticket_email(booking.booking_id)
+                else:
+                    send_ticket_email.delay(booking.booking_id)
                 
             except Payment.DoesNotExist:
                 return JsonResponse({'status': 'payment not found'}, status=404)
@@ -165,6 +172,8 @@ def razorpay_webhook(request):
         
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
 @login_required
 def download_ticket(request, booking_id):
     """
@@ -191,4 +200,3 @@ def download_ticket(request, booking_id):
     # threading.Timer(5.0, lambda: os.remove(pdf_path) if os.path.exists(pdf_path) else None).start()
     
     return response
-    
