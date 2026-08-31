@@ -124,28 +124,23 @@ Result	Card Number	Expiry	CVV	OTP
 ❌ Fail	4111 1111 1111 1111	Any future	Any 3 digits	—
 ⚠️ Do NOT use real cards in test mode.
 
-🌐 Deploy on Vercel
-Vercel is serverless. For full Django support, consider Railway or Render.
-Add vercel.json:
-JSON
-{
-  "builds": [
-    {
-      "src": "movie_booking/wsgi.py",
-      "use": "@vercel/python",
-      "config": { "maxLambdaSize": "15mb", "runtime": "python3.12" }
-    }
-  ],
-  "routes": [
-    {
-      "src": "/static/(.*)",
-      "dest": "/static/$1"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "movie_booking/wsgi.py"
-    }
-  ]
-}
-Use Neon or Supabase for PostgreSQL
-Add environment variables in Vercel Dashboard
+🌐 Deploy on Render
+This project is deployed on Render.
+
+Steps to deploy:
+1. Push code to GitHub
+2. Go to [render.com](https://render.com) and create a new Web Service
+3. Connect your GitHub repository
+4. Set Build Command: `pip install -r requirements.txt`
+5. Set Start Command: `gunicorn movie_booking.wsgi:application`
+6. Add environment variables in Render Dashboard:
+   - `DATABASE_URL` (PostgreSQL)
+   - `SECRET_KEY`
+   - `RAZORPAY_KEY_ID`
+   - `RAZORPAY_KEY_SECRET`
+   - `EMAIL_HOST_USER`
+   - `EMAIL_HOST_PASSWORD`
+   - `REDIS_URL` (for Celery)
+7. Deploy
+
+Live URL: https://movie-booking-atwa.onrender.com
